@@ -3,7 +3,14 @@
 // Apparition douce au scroll. Seul composant client de la page publique.
 // Le style (.reveal) est dans globals.css et respecte prefers-reduced-motion.
 
-import { useEffect, useRef, type CSSProperties, type ElementType, type ReactNode } from "react";
+import {
+  useCallback,
+  useEffect,
+  useRef,
+  type CSSProperties,
+  type ElementType,
+  type ReactNode,
+} from "react";
 
 type RevealProps = {
   children: ReactNode;
@@ -15,10 +22,15 @@ type RevealProps = {
 };
 
 export function Reveal({ children, className = "", delay = 0, as = "div" }: RevealProps) {
-  const ref = useRef<HTMLElement | null>(null);
+  const nodeRef = useRef<HTMLElement | null>(null);
+
+  // Référence par fonction : elle convient à toutes les balises possibles (div, li, section, p).
+  const setNode = useCallback((node: HTMLElement | null) => {
+    nodeRef.current = node;
+  }, []);
 
   useEffect(() => {
-    const node = ref.current;
+    const node = nodeRef.current;
     if (!node) return undefined;
 
     // Navigateur très ancien : on affiche directement.
@@ -45,7 +57,7 @@ export function Reveal({ children, className = "", delay = 0, as = "div" }: Reve
   const style = { "--reveal-delay": `${delay}ms` } as CSSProperties;
 
   return (
-    <Tag ref={ref} className={`reveal ${className}`.trim()} style={style}>
+    <Tag ref={setNode} className={`reveal ${className}`.trim()} style={style}>
       {children}
     </Tag>
   );
